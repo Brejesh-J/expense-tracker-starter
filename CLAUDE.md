@@ -27,7 +27,7 @@ All app logic and UI are in `src/App.jsx`: the hardcoded seed transactions, form
 
 A transaction is `{ id, description, amount, type, category, date }`:
 
-- `amount` is stored as a **string**, both in the seed data and from the form input. The totals `reduce` with `+` therefore concatenates instead of adding.
+- `amount` is a number. Form input values are strings, so convert with `Number()` before storing.
 - `type` is `"income"` or `"expense"`.
 - `category` comes from the `categories` array in `App`, which drives both the form and filter dropdowns.
 - `date` is a `YYYY-MM-DD` string.
