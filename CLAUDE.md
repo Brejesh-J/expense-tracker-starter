@@ -23,13 +23,23 @@ No test framework is set up, so there are no tests to run.
 
 Plain JavaScript/JSX (no TypeScript) on React 19 and Vite, with no router, state library or backend.
 
-All app logic and UI are in `src/App.jsx`: the hardcoded seed transactions, form and filter state, derived totals and the table. State is in memory only, so a reload resets to the seed data.
+`src/App.jsx` owns the only shared state, `transactions` (with hardcoded seed data), and composes three components. State is in memory only, so a reload resets to the seed data.
+
+| Component | Receives | Owns |
+|---|---|---|
+| `Summary` | `transactions` | nothing; derives income, expenses and balance on each render |
+| `TransactionForm` | `onAdd` | input state; builds the full transaction (including `id` and `date`) |
+| `TransactionList` | `transactions` | type and category filter state |
+
+Keep UI state inside the component that uses it, and pass changes to `transactions` up to `App` through callbacks. Because the filters live in `TransactionList`, they don't affect the totals in `Summary`.
+
+Components import no CSS of their own: their class names are styled from `src/App.css`, which `App` imports.
 
 A transaction is `{ id, description, amount, type, category, date }`:
 
 - `amount` is a number. Form input values are strings, so convert with `Number()` before storing.
 - `type` is `"income"` or `"expense"`.
-- `category` comes from the `categories` array in `App`, which drives both the form and filter dropdowns.
+- `category` comes from the `categories` array in `src/categories.js`, which drives both the form and filter dropdowns.
 - `date` is a `YYYY-MM-DD` string.
 
 ## Lint configuration
