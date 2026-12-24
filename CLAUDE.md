@@ -29,7 +29,7 @@ Plain JavaScript/JSX (no TypeScript) on React 19 and Vite, with no router, state
 |---|---|---|
 | `Summary` | `transactions` | nothing; derives income, expenses and balance on each render |
 | `TransactionForm` | `onAdd` | input state; builds the full transaction (including `id` and `date`) |
-| `TransactionList` | `transactions` | type and category filter state |
+| `TransactionList` | `transactions`, `onDelete` | type and category filter state |
 
 Keep UI state inside the component that uses it, and pass changes to `transactions` up to `App` through callbacks. Because the filters live in `TransactionList`, they don't affect the totals in `Summary`.
 
