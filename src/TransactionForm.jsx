@@ -9,15 +9,17 @@ function TransactionForm({ onAdd }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!description || !amount) return;
+    const trimmedDescription = description.trim();
+    if (!trimmedDescription || !amount) return;
 
     onAdd({
       id: Date.now(),
-      description,
+      description: trimmedDescription,
       amount: Number(amount),
       type,
       category,
-      date: new Date().toISOString().split('T')[0],
+      // en-CA formats as YYYY-MM-DD, using the local date rather than UTC.
+      date: new Date().toLocaleDateString('en-CA'),
     });
 
     setDescription("");

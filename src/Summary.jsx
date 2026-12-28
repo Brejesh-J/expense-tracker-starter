@@ -15,7 +15,8 @@ function Summary({ transactions }) {
   const spending = Object.entries(totals).sort((a, b) => b[1] - a[1]);
 
   const totalExpenses = spending.reduce((sum, [, amount]) => sum + amount, 0);
-  const balance = totalIncome - totalExpenses;
+  // Round to cents so float error can't turn a break-even into "overspent".
+  const balance = Math.round((totalIncome - totalExpenses) * 100) / 100;
   const overspent = balance < 0;
   // The bar represents income, or total spending once that is larger.
   const scale = Math.max(totalIncome, totalExpenses) || 1;
