@@ -1,29 +1,71 @@
+import { categoryColors } from './categories.js'
+import { formatMoney } from './format.js'
+
 function Summary({ transactions }) {
   const totalIncome = transactions
     .filter(t => t.type === "income")
     .reduce((sum, t) => sum + t.amount, 0);
 
-  const totalExpenses = transactions
+  const totals = {};
+  transactions
     .filter(t => t.type === "expense")
-    .reduce((sum, t) => sum + t.amount, 0);
+    .forEach(t => {
+      totals[t.category] = (totals[t.category] || 0) + t.amount;
+    });
+  const spending = Object.entries(totals).sort((a, b) => b[1] - a[1]);
 
+  const totalExpenses = spending.reduce((sum, [, amount]) => sum + amount, 0);
   const balance = totalIncome - totalExpenses;
+  const overspent = balance < 0;
+  // The bar represents income, or total spending once that is larger.
+  const scale = Math.max(totalIncome, totalExpenses) || 1;
+  const share = (amount) => `${(amount / scale) * 100}%`;
 
   return (
-    <div className="summary">
-      <div className="summary-card">
-        <h3>Income</h3>
-        <p className="income-amount">${totalIncome}</p>
+    <section className="summary" aria-label="Summary">
+      <p className={overspent ? "balance overspent" : "balance"}>
+        <span className="balance-amount">{formatMoney(Math.abs(balance))}</span>
+        <span className="balance-note">
+          {overspent ? "spent beyond your income of " : "left of your income of "}
+          {formatMoney(totalIncome)}
+        </span>
+      </p>
+
+      <div className="income-bar" aria-hidden="true">
+        {spending.map(([category, amount]) => (
+          <span
+            key={category}
+            title={`${category}: ${formatMoney(amount)}`}
+            style={{ width: share(amount), background: categoryColors[category] }}
+          />
+        ))}
       </div>
-      <div className="summary-card">
-        <h3>Expenses</h3>
-        <p className="expense-amount">${totalExpenses}</p>
-      </div>
-      <div className="summary-card">
-        <h3>Balance</h3>
-        <p className="balance-amount">${balance}</p>
-      </div>
-    </div>
+
+      {spending.length === 0 ? (
+        <p className="legend-empty">No expenses yet. Add one to see where your money goes.</p>
+      ) : (
+        <ul className="legend">
+          {spending.map(([category, amount]) => (
+            <li key={category}>
+              <span className="dot" style={{ background: categoryColors[category] }} />
+              <span className="legend-name">{category}</span>
+              <span className="legend-amount">{formatMoney(amount)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <dl className="totals">
+        <div>
+          <dt>Money in</dt>
+          <dd>{formatMoney(totalIncome)}</dd>
+        </div>
+        <div>
+          <dt>Money out</dt>
+          <dd>{formatMoney(totalExpenses)}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }
 

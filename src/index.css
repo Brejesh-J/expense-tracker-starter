@@ -1,3 +1,15 @@
+:root {
+  --page: #e9f0ec;
+  --surface: #ffffff;
+  --ink: #14213d;
+  --muted: #56647d;
+  --rule: #d3e0d9;
+  --income: #1f6f4a;
+  --expense: #a8323e;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,7 +17,21 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #ffffff;
-  color: #333;
+  font-family: var(--body);
+  background-color: var(--page);
+  color: var(--ink);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #4f7df3;
+  outline-offset: 2px;
 }
